@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coercionsurface"
+version = "1.0.0"
+description = "Map the authentication-coercion surface — MS-RPRN (PrinterBug), MS-EFSR (PetitPotam), MS-DFSNM (DFSCoerce), MS-FSRVP (ShadowCoerce), MS-EVEN and the WebClient service — by pipe open and RPC bind only, without ever triggering an authentication."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "BegdeBekir"}]
+keywords = ["pentest", "security", "network", "coercion", "petitpotam", "printerbug", "dfscoerce", "ntlm-relay", "smb"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/BegdeBekir/CoercionSurface"
+Issues = "https://github.com/BegdeBekir/CoercionSurface/issues"
+
+[project.scripts]
+coercionsurface = "coercionsurface.cli:main"
+
+[tool.setuptools]
+packages = ["coercionsurface"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
