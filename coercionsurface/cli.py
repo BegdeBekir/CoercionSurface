@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from . import __version__
 from . import _core as core
+from . import _epm as epm
 from . import _smb as smb
 
 ALL_DIALECTS = (0x0202, 0x0210, 0x0300, 0x0302, 0x0311)
@@ -37,6 +38,7 @@ IFACES = [
     Iface("even", "MS-EVEN (EventLog)", "CheeseOunce", "eventlog", "82273fdc-e32a-18c3-3f78-827929dc23ea", 0),
 ]
 WEBCLIENT_PIPE = "DAV RPC SERVICE"
+EFSRPC_UUID = "df1941c5-fe89-4e79-bf10-463657acf44d"       # MS-EFSR registers this uuid (not the lsarpc alias) on TCP
 SEVERITY = {"rprn": ("high", "medium"), "efsr": ("high", "medium"), "dfsnm": ("high", "medium"), "fsrvp": ("high", "medium"),
             "even": ("medium", "low")}
 REMEDIATION = {
@@ -97,6 +99,40 @@ def pipe_exists(c, tid: int, name: str) -> bool | None:
     return True
 
 
+def tcp_probe(host: str, args, state: dict) -> bool:
+    """Interfaces the endpoint mapper lists on ncacn_ip_tcp, bound without authentication (the coercing call is not made).
+    Returns whether the endpoint mapper answered."""
+    try:
+        eps = epm.dump(host, args.epm_port, args.timeout)
+    except (OSError, ConnectionError, struct.error, ValueError) as e:
+        core.debug("%s: endpoint mapper: %s" % (host, e))
+        return False
+    for i in IFACES:
+        if args.only and i.key.split("-")[0] not in args.only:
+            continue
+        if state.get(i.key, ("",))[0] == "open":
+            continue
+        if i.key.startswith("efsr") and i.key != "efsr-efsrpc":
+            continue                                        # one TCP endpoint serves every EFSR alias
+        uid = EFSRPC_UUID if i.key.startswith("efsr") else i.uuid
+        ports = epm.tcp_ports(host, uid, eps=eps)
+        if not ports:
+            continue
+        try:
+            c = epm.TCPRPC(host, ports[0], uid, i.major, i.minor, args.timeout)
+        except (OSError, ConnectionError, struct.error) as e:
+            core.debug("%s: tcp/%d: %s" % (host, ports[0], e))
+            continue
+        try:
+            if c.ok:
+                state[i.key] = ("open", "bind accepted on tcp/%d" % ports[0], "tcp")
+            elif i.key not in state or state[i.key][0] == "no-pipe":
+                state[i.key] = ("rejected", "tcp/%d: %s" % (ports[0], c.why), "tcp")
+        finally:
+            c.close()
+    return True
+
+
 def audit(host: str, args):
     sessions = ["anonymous"] + (["user"] if args.user else [])
     state: dict = {}
@@ -128,6 +164,8 @@ def audit(host: str, args):
                 webclient = w if w is not None else webclient
         finally:
             c.close()
+    if not args.no_tcp and (args.tcp or not reached):
+        reached = tcp_probe(host, args, state) or reached
     if not reached:
         return None
     rows, findings = [], []
@@ -149,16 +187,19 @@ def audit(host: str, args):
         first = items[0][0]
         fam = first.key.split("-")[0]
         anon = any(lbl == "anonymous" for _, lbl in items)
+        tcp_only = all(lbl == "tcp" for _, lbl in items)
         proto = first.name.split(" on ")[0]
-        pipes = ", ".join("\\pipe\\" + i.pipe for i, _ in items)
+        pipes = ", ".join(("its TCP endpoint" if lbl == "tcp" else "\\pipe\\" + i.pipe) for i, lbl in items)
         detail = ("%s accepted a DCE/RPC bind to %s on %s%s. %s can make this host authenticate (as its machine account) "
                   "to an attacker; relayed to LDAP, AD CS Web Enrollment (ESC8) or SMB without signing, or captured by an "
                   "unconstrained-delegation host, that is often domain compromise when the host is a DC. The coercing "
                   "function itself was not called." % (host, proto, pipes, " without any credentials" if anon else
-                                                        " with a domain account", tech))
+                                                        (" (unauthenticated bind over TCP; whether the call itself needs an "
+                                                         "account was not tested)" if tcp_only else " with a domain account"), tech))
         findings.append(core.Finding(host, 445, "coerce-" + fam, "%s reachable%s (%s)" % (proto, " anonymously" if anon else "", tech),
                                      SEVERITY[fam][0 if anon else 1], detail,
-                                     {"technique": tech, "pipes": [i.pipe for i, _ in items], "anonymous": anon}, REMEDIATION[fam]))
+                                     {"technique": tech, "pipes": [i.pipe for i, lbl in items if lbl != "tcp"], "anonymous": anon,
+                                      "tcp": tcp_only or any(lbl == "tcp" for _, lbl in items)}, REMEDIATION[fam]))
     if webclient:
         findings.append(core.Finding(host, 445, "coerce-webclient", "WebClient service running (HTTP coercion)", "medium",
                                      "The WebClient (WebDAV) service is running on %s. Coerced authentication can be sent over HTTP, "
@@ -200,6 +241,10 @@ def parser():
     g.add_argument("--only", nargs="+", choices=("rprn", "efsr", "dfsnm", "fsrvp", "even"), help="test only these interfaces")
     g.add_argument("--reachable-only", action="store_true", help="table shows only reachable interfaces / running WebClient")
     g.add_argument("--smb-port", type=int, default=445)
+    g.add_argument("--tcp", action="store_true", help="also bind the interfaces on their TCP endpoints (endpoint mapper), not only "
+                   "when SMB is unreachable")
+    g.add_argument("--no-tcp", action="store_true", help="never use the endpoint mapper / TCP endpoints")
+    g.add_argument("--epm-port", type=int, default=135)
     p.set_defaults(timeout=5.0, concurrency=16)
     return p
 

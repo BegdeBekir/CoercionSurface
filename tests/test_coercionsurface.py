@@ -44,7 +44,7 @@ class FakeSMB:
 
 
 def args(**kw):
-    a = argparse.Namespace(user=None, password=None, domain="", hashes=None, smb_port=445, timeout=1, only=None)
+    a = argparse.Namespace(user=None, password=None, domain="", hashes=None, smb_port=445, timeout=1, only=None, tcp=False, no_tcp=True, epm_port=135)
     a.__dict__.update(kw)
     return a
 
@@ -90,3 +90,34 @@ def test_only_filter_and_even_severity(monkeypatch):
 def test_unreachable_host(monkeypatch):
     monkeypatch.setattr(cli, "connect", lambda host, a, label: None)
     assert cli.audit("10.0.0.5", args()) is None
+
+
+# --- final pass: interfaces on their TCP endpoints (endpoint mapper) -------------------------------------------------------
+from coercionsurface import _epm as epm
+
+
+EFSRPC_ROW = next(i.name for i in cli.IFACES if i.key == "efsr-efsrpc")
+LSARPC_ROW = next(i.name for i in cli.IFACES if i.key == "efsr-lsarpc")
+
+
+def test_tcp_endpoints_when_smb_unreachable(monkeypatch):
+    eps = [epm.Endpoint(cli.EFSRPC_UUID, "1.0", "", ["tcp/49667"]),
+           epm.Endpoint("12345678-1234-abcd-ef00-0123456789ab", "1.0", "", ["tcp/49670"])]
+    monkeypatch.setattr(epm, "dump", lambda host, port, timeout: eps)
+
+    class Bind:
+        def __init__(self, host, port, uuid, major, minor, timeout):
+            self.ok, self.why = (port == 49667), ("accepted" if port == 49667 else "provider rejection (reason 2)")
+
+        def close(self):
+            pass
+    monkeypatch.setattr(epm, "TCPRPC", Bind)
+    monkeypatch.setattr(cli, "connect", lambda host, a, label: None)
+    rows, findings = cli.audit("10.0.0.5", args(no_tcp=False))
+    by = {r["interface"]: r for r in rows}
+    assert by[EFSRPC_ROW]["status"] == "reachable" and by[EFSRPC_ROW]["session"] == "tcp"
+    assert by["MS-RPRN (Print Spooler)"]["status"] == "bind rejected"
+    assert LSARPC_ROW not in by
+    f = {x.check: x for x in findings}
+    assert set(f) == {"coerce-efsr"} and f["coerce-efsr"].severity == "medium" and f["coerce-efsr"].evidence["tcp"]
+    assert cli.audit("10.0.0.5", args(no_tcp=True)) is None
