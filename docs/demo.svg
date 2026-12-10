@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1209" height="636" viewBox="0 0 1209 636" role="img" aria-label="coercionsurface — network lab (Samba AD + services)">
+<rect width="1209" height="636" rx="10" fill="#0d1117"/>
+<rect width="1209" height="30" rx="10" fill="#161b22"/><rect y="20" width="1209" height="10" fill="#161b22"/>
+<circle cx="18" cy="15" r="6" fill="#ff5f57"/><circle cx="38" cy="15" r="6" fill="#febc2e"/><circle cx="58" cy="15" r="6" fill="#28c840"/>
+<text x="604" y="19" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">coercionsurface — network lab (Samba AD + services)</text>
+<g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="20" y="62"><tspan fill="#3fb950" font-weight="bold">$ </tspan><tspan fill="#e6edf3">coercionsurface --from scan.json -u auditor -p '***' -d lab.local</tspan></text>
+<text x="20" y="89"><tspan fill="#79c0ff" font-weight="bold">HOST        INTERFACE                         TECHNIQUE                 STATUS         SESSION    DETAIL</tspan></text>
+<text x="20" y="107"><tspan fill="#484f58">----------  --------------------------------  ------------------------  -------------  ---------  --------------------------------------------------</tspan></text>
+<text x="20" y="125"><tspan fill="#c9d1d9">10.77.0.10  MS-RPRN (Print Spooler)           PrinterBug / SpoolSample  reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="143"><tspan fill="#c9d1d9">10.77.0.10  MS-EFSR on \pipe\efsrpc           PetitPotam                not present               pipe not present (0xc0000034)</tspan></text>
+<text x="20" y="161"><tspan fill="#c9d1d9">10.77.0.10  MS-EFSR on \pipe\lsarpc           PetitPotam                bind rejected             provider rejection (abstract syntax not supported)</tspan></text>
+<text x="20" y="179"><tspan fill="#c9d1d9">10.77.0.10  MS-EFSR on \pipe\netlogon         PetitPotam                bind rejected             provider rejection (abstract syntax not supported)</tspan></text>
+<text x="20" y="197"><tspan fill="#c9d1d9">10.77.0.10  MS-EFSR on \pipe\samr             PetitPotam                bind rejected             provider rejection (abstract syntax not supported)</tspan></text>
+<text x="20" y="215"><tspan fill="#c9d1d9">10.77.0.10  MS-DFSNM (DFS Namespace)          DFSCoerce                 reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="233"><tspan fill="#c9d1d9">10.77.0.10  MS-FSRVP (File Server VSS Agent)  ShadowCoerce              not present               pipe not present (0xc0000034)</tspan></text>
+<text x="20" y="251"><tspan fill="#c9d1d9">10.77.0.10  MS-EVEN (EventLog)                CheeseOunce               reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="269"><tspan fill="#c9d1d9">10.77.0.10  WebClient service                 WebDAV (HTTP) coercion    not running</tspan></text>
+<text x="20" y="287"><tspan fill="#c9d1d9">10.77.0.20  MS-RPRN (Print Spooler)           PrinterBug / SpoolSample  reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="305"><tspan fill="#c9d1d9">10.77.0.20  MS-EFSR on \pipe\efsrpc           PetitPotam                not present               pipe not present (0xc0000034)</tspan></text>
+<text x="20" y="323"><tspan fill="#c9d1d9">10.77.0.20  MS-EFSR on \pipe\lsarpc           PetitPotam                bind rejected             provider rejection (abstract syntax not supported)</tspan></text>
+<text x="20" y="341"><tspan fill="#c9d1d9">10.77.0.20  MS-EFSR on \pipe\netlogon         PetitPotam                not present               pipe not present (0xc0000034)</tspan></text>
+<text x="20" y="359"><tspan fill="#c9d1d9">10.77.0.20  MS-EFSR on \pipe\samr             PetitPotam                bind rejected             provider rejection (abstract syntax not supported)</tspan></text>
+<text x="20" y="377"><tspan fill="#c9d1d9">10.77.0.20  MS-DFSNM (DFS Namespace)          DFSCoerce                 reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="395"><tspan fill="#c9d1d9">10.77.0.20  MS-FSRVP (File Server VSS Agent)  ShadowCoerce              reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="413"><tspan fill="#c9d1d9">10.77.0.20  MS-EVEN (EventLog)                CheeseOunce               reachable      anonymous  bind accepted</tspan></text>
+<text x="20" y="431"><tspan fill="#c9d1d9">10.77.0.20  WebClient service                 WebDAV (HTTP) coercion    not running</tspan></text>
+<text x="20" y="467"><tspan fill="#79c0ff" font-weight="bold">SEVERITY  TARGET          FINDING</tspan></text>
+<text x="20" y="485"><tspan fill="#484f58">--------  --------------  ------------------------------------------------------------------------</tspan></text>
+<text x="20" y="503"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.10:445  MS-RPRN (Print Spooler) reachable anonymously (PrinterBug / SpoolSample)</tspan></text>
+<text x="20" y="521"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.10:445  MS-DFSNM (DFS Namespace) reachable anonymously (DFSCoerce)</tspan></text>
+<text x="20" y="539"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.20:445  MS-RPRN (Print Spooler) reachable anonymously (PrinterBug / SpoolSample)</tspan></text>
+<text x="20" y="557"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.20:445  MS-DFSNM (DFS Namespace) reachable anonymously (DFSCoerce)</tspan></text>
+<text x="20" y="575"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.20:445  MS-FSRVP (File Server VSS Agent) reachable anonymously (ShadowCoerce)</tspan></text>
+<text x="20" y="593"><tspan fill="#f5d547" font-weight="bold">MEDIUM</tspan><tspan fill="#c9d1d9">    10.77.0.10:445  MS-EVEN (EventLog) reachable anonymously (CheeseOunce)</tspan></text>
+<text x="20" y="611"><tspan fill="#f5d547" font-weight="bold">MEDIUM</tspan><tspan fill="#c9d1d9">    10.77.0.20:445  MS-EVEN (EventLog) reachable anonymously (CheeseOunce)</tspan></text>
+</g>
+</svg>

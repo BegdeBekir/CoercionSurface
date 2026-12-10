@@ -4,6 +4,10 @@
 
 **Map the authentication-coercion surface — MS-RPRN (PrinterBug), MS-EFSR (PetitPotam), MS-DFSNM (DFSCoerce), MS-FSRVP (ShadowCoerce), MS-EVEN and the WebClient service — by pipe open and RPC bind only, without ever triggering an authentication.**
 
+![CoercionSurface — a real run](docs/demo.svg)
+
+<sub>A real run, recorded for this README — where it ran is in the window title and under [Tested against](#tested-against).</sub>
+
 When SMB is unreachable (or with --tcp) the interfaces the endpoint mapper lists on ncacn_ip_tcp are bound without
 authentication (SESSION "tcp"). A TCP bind does not prove the coercing call works without an account, so those
 findings use the authenticated severity.
